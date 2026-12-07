@@ -1,0 +1,14 @@
+{
+  "base": "/var/lib/openbot/OpenBot",
+  "raizes": ["/var/lib/openbot/OpenBot/Shared/Arte", "/var/lib/openbot/OpenBot/Shared/Arte-Pessoal"],
+  "revisao": "/var/lib/openbot/OpenBot/Shared/Revisao",
+  "revisao_imagem": "/var/lib/openbot/OpenBot/Shared/Revisao-Imagem",
+  "ignorar_origens": [],
+  "site": "/srv/central-de-midia",
+  "url": "https://example.com/centraldemidia/",
+  "porta": 8097,
+  "dono": "o dono",
+  "log_limpeza": "/var/lib/openbot/OpenBot/Shared/CentralDeMidia/limpeza.log",
+  "log_movimentos": "/var/lib/openbot/OpenBot/Shared/CentralDeMidia/movimentos.log",
+  "fora_da_busca": []
+}

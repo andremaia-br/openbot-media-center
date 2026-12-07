@@ -1,0 +1,13 @@
+# Só o que está listado vai para o repositório. Chave, config, logs, listas de agentes e cópias de segurança ficam fora.
+*
+!.gitignore
+!videoteca.py
+!app.js
+!teste.sh
+!README.md
+!README.pt-BR.md
+!LICENSE
+!deploy/
+!deploy/*
+!docs/
+!docs/*

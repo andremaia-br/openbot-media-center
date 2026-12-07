@@ -1,0 +1,14 @@
+[Unit]
+Description=OpenBot Media Center: import from review cards, cleanup and light copies
+
+[Service]
+Type=oneshot
+User=openbot
+ExecStart=/usr/bin/python3 -I /opt/openbot-media-center/videoteca.py ciclo
+Nice=15
+IOSchedulingClass=idle
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/openbot/OpenBot/Shared /var/lib/openbot/OpenBot/Agents /srv/central-de-midia

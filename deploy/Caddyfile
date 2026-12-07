@@ -1,0 +1,4 @@
+# Inside your site block:
+handle_path /centraldemidia/* {
+	reverse_proxy 127.0.0.1:8097
+}

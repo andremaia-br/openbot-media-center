@@ -1,0 +1,18 @@
+[Unit]
+Description=OpenBot Media Center (chat card page)
+After=network.target
+
+[Service]
+User=openbot
+ExecStart=/usr/bin/python3 -I /opt/openbot-media-center/videoteca.py servir
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+# The page moves and deletes loose files under Shared/ and Agents/, and writes thumbnails to the site folder.
+ReadWritePaths=/var/lib/openbot/OpenBot/Shared /var/lib/openbot/OpenBot/Agents /srv/central-de-midia
+
+[Install]
+WantedBy=multi-user.target
