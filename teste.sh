@@ -52,7 +52,7 @@ vt importar; vt lista
 find $S/arte $S/pessoal -type f | sed "s#$S/##" | sort
 [ -z "$(find $S -path '*teste-dev*' -name projeto.json)" ] || { echo "ERRO: revisão ignorada entrou"; exit 1; }
 echo "== cópias leves e estado da página"
-touch -d '-1 hour' $(find $S/arte $S/pessoal -type f -not -name projeto.json)
+find "$S/arte" "$S/pessoal" -type f ! -name projeto.json -exec touch -t 202001010000 {} +
 vt gerar
 python3 -I - "$V" <<'EOF'
 import sys, importlib.util

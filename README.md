@@ -45,7 +45,7 @@ Arte/2026-12/<project>/
 
 ## Setup
 
-Requirements: Linux, Python 3.8 or later, `ffmpeg` and `ffprobe`, and a reverse proxy with HTTPS (examples use Caddy).
+Requirements: Linux, Python 3.8 or later, `ffmpeg` and `ffprobe`, and a reverse proxy with HTTPS (examples use Caddy). The program uses `/usr/bin/ffmpeg` when executable; otherwise it searches for `ffmpeg` on `PATH`.
 
 1. Clone the repository into `/opt/openbot-media-center` and give it to the OpenBot user. The secret key is created next to the script the first time it is needed.
 2. Copy `deploy/config.example.json` to `/opt/openbot-media-center/config.json` and edit it (see the table below). You can also point `CENTRAL_CONFIG` to another path.
@@ -73,6 +73,23 @@ Run `./teste.sh` to check the whole flow in a throwaway folder. It does not touc
 | `fora_da_busca` | Extra folders the hidden area must skip. |
 
 An optional `agentes.json` next to the script maps agent ids to names, so the hidden area shows "Videomaker" instead of `agent-455c…`.
+
+Default paths still target the OpenBot data layout for compatibility. To run elsewhere, use `CENTRAL_CONFIG` to select a JSON file with environment paths for `base`, `raizes`, `revisao` and `revisao_imagem`. Generic example for both review inputs:
+
+```json
+{
+  "base": "/srv/media-center/data",
+  "raizes": ["/srv/media-center/projects", "/srv/media-center/personal-projects"],
+  "revisao": "/srv/reviews/video",
+  "revisao_imagem": "/srv/reviews/image",
+  "site": "/srv/media-center/site",
+  "url": "https://media.example/",
+  "log_limpeza": "/srv/media-center/logs/cleanup.log",
+  "log_movimentos": "/srv/media-center/logs/moves.log"
+}
+```
+
+`CENTRAL_CONFIG=/etc/media-center/config.json python3 /opt/media-center/videoteca.py importar` runs the local CLI import. `videoteca.py servir` serves the page and its HTTP API for Media Center actions; it is not a review webhook endpoint. The `cartao` command only generates HTML for an OpenBot card, which an agent can post with `openbot.html_render`. Card delivery is OpenBot-specific; the CLI and Media Center web server can be used without it. Review completion events belong to the review producer projects.
 
 ## Security
 

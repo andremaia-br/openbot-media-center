@@ -43,7 +43,7 @@ Arte/2026-12/<projeto>/
 
 ## Instalação
 
-Requisitos: Linux, Python 3.8 ou mais novo, `ffmpeg` e `ffprobe`, e um proxy reverso com HTTPS (os exemplos usam o Caddy).
+Requisitos: Linux, Python 3.8 ou mais novo, `ffmpeg` e `ffprobe`, e um proxy reverso com HTTPS (os exemplos usam o Caddy). O programa usa `/usr/bin/ffmpeg` quando executável; se não existir, procura `ffmpeg` no `PATH`.
 
 1. Clone o repositório em `/opt/openbot-media-center` e dê a pasta ao usuário do OpenBot. A chave secreta é criada ao lado do script na primeira vez que for necessária.
 2. Copie `deploy/config.example.json` para `/opt/openbot-media-center/config.json` e ajuste (veja a tabela abaixo). Você também pode apontar `CENTRAL_CONFIG` para outro caminho.
@@ -71,6 +71,23 @@ Rode `./teste.sh` para conferir o fluxo inteiro numa pasta descartável. Ele nã
 | `fora_da_busca` | Pastas extras que a área escondida deve pular. |
 
 Um `agentes.json` opcional ao lado do script liga o id de cada agente ao nome dele. Assim a área escondida mostra "Videomaker" em vez de `agent-455c…`.
+
+Os caminhos padrão ainda apontam para a estrutura do OpenBot por compatibilidade. Para operar fora dela, use `CENTRAL_CONFIG` para selecionar um JSON com caminhos próprios para `base`, `raizes`, `revisao` e `revisao_imagem`. Exemplo genérico para as duas origens:
+
+```json
+{
+  "base": "/srv/media-center/data",
+  "raizes": ["/srv/media-center/projects", "/srv/media-center/personal-projects"],
+  "revisao": "/srv/reviews/video",
+  "revisao_imagem": "/srv/reviews/image",
+  "site": "/srv/media-center/site",
+  "url": "https://media.example/",
+  "log_limpeza": "/srv/media-center/logs/cleanup.log",
+  "log_movimentos": "/srv/media-center/logs/moves.log"
+}
+```
+
+`CENTRAL_CONFIG=/etc/media-center/config.json python3 /opt/media-center/videoteca.py importar` executa a importação local pela CLI. `videoteca.py servir` atende a página e sua API HTTP para ações da Central; não é um endpoint de webhook de revisão. O comando `cartao` só gera HTML para o cartão OpenBot, que um agente pode publicar com `openbot.html_render`. Essa entrega do cartão é específica do OpenBot; a CLI e o servidor web da Central podem ser usados sem ela. Eventos de conclusão pertencem aos projetos produtores de revisão.
 
 ## Segurança
 
