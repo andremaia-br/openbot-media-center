@@ -74,7 +74,12 @@ def mb(n):
 
 
 def ffmpeg(*a):
-    r = subprocess.run(['/usr/bin/ffmpeg', '-nostdin', '-v', 'error', '-y', *a], capture_output=True, text=True)
+    exe = '/usr/bin/ffmpeg'
+    if not (os.path.isfile(exe) and os.access(exe, os.X_OK)):
+        exe = shutil.which('ffmpeg')
+    if not exe:
+        raise Erro('ffmpeg não encontrado em /usr/bin/ffmpeg nem no PATH')
+    r = subprocess.run([exe, '-nostdin', '-v', 'error', '-y', *a], capture_output=True, text=True)
     if r.returncode:
         raise Erro(f'ffmpeg: {r.stderr.strip()[-300:]}')
 

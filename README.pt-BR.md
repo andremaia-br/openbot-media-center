@@ -43,7 +43,7 @@ Arte/2026-12/<projeto>/
 
 ## Instalação
 
-Requisitos: Linux, Python 3.8 ou mais novo, `ffmpeg` e `ffprobe`, e um proxy reverso com HTTPS (os exemplos usam o Caddy).
+Requisitos: Linux, Python 3.8 ou mais novo, `ffmpeg` e `ffprobe`, e um proxy reverso com HTTPS (os exemplos usam o Caddy). O programa usa `/usr/bin/ffmpeg` quando executável; se não existir, procura `ffmpeg` no `PATH`.
 
 1. Clone o repositório em `/opt/openbot-media-center` e dê a pasta ao usuário do OpenBot. A chave secreta é criada ao lado do script na primeira vez que for necessária.
 2. Copie `deploy/config.example.json` para `/opt/openbot-media-center/config.json` e ajuste (veja a tabela abaixo). Você também pode apontar `CENTRAL_CONFIG` para outro caminho.
