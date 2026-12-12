@@ -64,6 +64,7 @@ Run `./teste.sh` to check the whole flow in a throwaway folder. It does not touc
 | `base` | OpenBot data folder (it has `Shared/` and `Agents/`). The hidden area searches here. |
 | `raizes` | Folders that hold projects. Reviews whose files come from the second folder become projects there; all others go to the first one. |
 | `revisao`, `revisao_imagem` | Data folders of the video and image review cards. |
+| `revisao_evento_url`, `revisao_evento_token` | Optional HTTP integration for terminal decisions found during review import. The token is optional and sent as Bearer when set. |
 | `ignorar_origens` | Reviews whose files come from these folders are ignored. Use this for an agent's test reviews. |
 | `site` | Where light copies and thumbnails are stored. |
 | `url` | Public address of the page, ending with `/`. The secret key is added after it. |
@@ -73,6 +74,10 @@ Run `./teste.sh` to check the whole flow in a throwaway folder. It does not touc
 | `fora_da_busca` | Extra folders the hidden area must skip. |
 
 An optional `agentes.json` next to the script maps agent ids to names, so the hidden area shows "Videomaker" instead of `agent-455c…`.
+
+Without `revisao_evento_url`, no HTTP calls are made. When configured, a review with `aprovada` or `rejeitada` status, valid UUID and terminal timestamp with timezone produces a `POST` JSON `review.completed` event with `Idempotency-Key` equal to `id`. The event contains only version, id, type, UTC time, outcome and source (`image-review` or `video-review`); it never sends media, URLs or paths. Open reviews, non-UUID ids and missing/invalid terminal timestamps are ignored. Successful delivery is remembered in the project; failures stop the run so delivery can retry with the same idempotency key.
+
+Default paths still target the OpenBot data layout for compatibility. To run elsewhere, configure `base`, `raizes`, `revisao`, `revisao_imagem`, `site` and log paths for that environment. The `cartao` command only prints HTML; posting that card into an OpenBot chat remains the calling agent's responsibility.
 
 ## Security
 

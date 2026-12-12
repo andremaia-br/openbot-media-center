@@ -13,7 +13,7 @@ O que passa pelos cartões de revisão (vídeo e imagem) entra sozinho, a cada 1
   centraldemidia lista | link | gerar | importar | servir
   centraldemidia limpar [--aplicar]          mostra (ou faz) a limpeza: prévias, versões velhas e trabalho
 """
-import argparse, datetime, fcntl, filecmp, hashlib, json, os, re, shutil, subprocess, sys
+import argparse, datetime, fcntl, filecmp, hashlib, json, os, re, shutil, subprocess, sys, urllib.error, urllib.request, uuid
 
 AQUI = os.path.dirname(os.path.realpath(__file__))
 try:  # config.json ao lado do script (ou em CENTRAL_CONFIG); veja deploy/config.example.json
@@ -31,6 +31,8 @@ PORTA = int(CFG.get('porta', 8097))
 DONO = CFG.get('dono', 'o dono')  # quem aparece nos registros de mover e apagar
 LOG = CFG.get('log_limpeza', f'{BASE}/Shared/CentralDeMidia/limpeza.log')
 MOVS = CFG.get('log_movimentos', f'{BASE}/Shared/CentralDeMidia/movimentos.log')
+REVISAO_EVENTO_URL = CFG.get('revisao_evento_url', '')
+REVISAO_EVENTO_TOKEN = CFG.get('revisao_evento_token', '')
 VIDEO = ('.mp4', '.mov', '.m4v', '.webm', '.mkv')
 IMAGEM = ('.png', '.jpg', '.jpeg', '.webp', '.gif', '.tif', '.tiff', '.bmp')
 LEVE = ['-c:v', 'libx264', '-preset', 'slow', '-crf', '26', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
@@ -405,6 +407,8 @@ def _importar():
             d = ler(p)
             feitas = set(d.get('importadas') or [])
             antes = set(feitas)
+            if f'{ref}:evento-conclusao' not in feitas and notificar_conclusao_revisao(r, rid, tipo):
+                feitas.add(f'{ref}:evento-conclusao')
             pasta = os.path.join(p, 'versoes')
             for v in sorted(r.get('versoes', []), key=lambda v: v['n']):
                 marca = f"{ref}:v{v['n']}"
@@ -436,6 +440,42 @@ def _importar():
                 gravar(p, d)
                 if tipo == 'video':
                     reduzir(p)
+
+
+def notificar_conclusao_revisao(revisao, rid, tipo):
+    """Notifica conclusão opcional; nunca inclui mídia, URL ou caminho de arquivo."""
+    if not REVISAO_EVENTO_URL:
+        return False
+    status = revisao.get('status')
+    outcomes = {'aprovada': 'approved', 'rejeitada': 'rejected'}
+    outcome = outcomes.get(status)
+    if not outcome or not re.fullmatch(r'[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}', rid):
+        return False
+    try:
+        event_id = str(uuid.UUID(rid))
+    except ValueError:
+        return False
+    occurred = revisao.get('aprovada_em') or revisao.get('rejeitada_em')
+    try:
+        parsed = datetime.datetime.fromisoformat(occurred.replace('Z', '+00:00')) if occurred else None
+        if not parsed or not parsed.tzinfo:
+            return False
+        occurred_at = parsed.astimezone(datetime.timezone.utc).isoformat().replace('+00:00', 'Z')
+    except (ValueError, AttributeError):
+        return False
+    payload = {'version': 1, 'id': event_id, 'type': 'review.completed', 'occurred_at': occurred_at,
+               'outcome': outcome, 'source': 'image-review' if tipo == 'imagem' else 'video-review'}
+    headers = {'Content-Type': 'application/json', 'Idempotency-Key': event_id}
+    if REVISAO_EVENTO_TOKEN:
+        headers['Authorization'] = f'Bearer {REVISAO_EVENTO_TOKEN}'
+    req = urllib.request.Request(REVISAO_EVENTO_URL, data=json.dumps(payload).encode(), headers=headers, method='POST')
+    try:
+        with urllib.request.urlopen(req, timeout=5) as response:
+            if not 200 <= response.status < 300:
+                raise Erro('destino de conclusão de revisão recusou o evento')
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise Erro('não foi possível entregar conclusão de revisão ao destino configurado') from exc
+    return True
 
 
 def plano_limpeza():

@@ -62,6 +62,7 @@ Rode `./teste.sh` para conferir o fluxo inteiro numa pasta descartável. Ele nã
 | `base` | Pasta de dados do OpenBot (tem `Shared/` e `Agents/`). A área escondida procura aqui. |
 | `raizes` | Pastas onde ficam os projetos. Revisões cujos arquivos vêm da segunda pasta viram projeto nela; as outras vão para a primeira. |
 | `revisao`, `revisao_imagem` | Pastas de dados dos cartões de revisão de vídeo e de imagem. |
+| `revisao_evento_url`, `revisao_evento_token` | Integração HTTP opcional para notificar decisões terminais encontradas na rotina de importação. O token é opcional e, quando definido, vai como Bearer. |
 | `ignorar_origens` | Revisões cujos arquivos vêm destas pastas são ignoradas. Use para as revisões de teste de um agente. |
 | `site` | Onde ficam as cópias leves e as miniaturas. |
 | `url` | Endereço público da página, terminado em `/`. A chave secreta entra depois dele. |
@@ -71,6 +72,10 @@ Rode `./teste.sh` para conferir o fluxo inteiro numa pasta descartável. Ele nã
 | `fora_da_busca` | Pastas extras que a área escondida deve pular. |
 
 Um `agentes.json` opcional ao lado do script liga o id de cada agente ao nome dele. Assim a área escondida mostra "Videomaker" em vez de `agent-455c…`.
+
+Sem `revisao_evento_url`, não há chamadas HTTP. Com URL configurada, quando a rotina encontra uma revisão com status `aprovada` ou `rejeitada`, UUID válido e horário terminal com fuso, envia `POST` JSON `review.completed` com `Idempotency-Key` igual ao `id`. O evento só contém versão, id, tipo, horário UTC, resultado e origem (`image-review` ou `video-review`); não envia mídia, URLs nem caminhos. Revisões abertas, sem UUID ou sem horário terminal válido são ignoradas. O envio bem-sucedido é lembrado no projeto; falhas interrompem a rodada para permitir nova tentativa com a mesma chave idempotente.
+
+Os caminhos padrão ainda apontam para a estrutura do OpenBot por compatibilidade. Para operar fora dela, configure `base`, `raizes`, `revisao`, `revisao_imagem`, `site` e os logs para os caminhos do ambiente. O comando `cartao` apenas imprime HTML; a publicação desse cartão dentro de um chat OpenBot continua sendo responsabilidade do agente que o chama.
 
 ## Segurança
 
