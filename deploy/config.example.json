@@ -3,8 +3,6 @@
   "raizes": ["/var/lib/openbot/OpenBot/Shared/Arte", "/var/lib/openbot/OpenBot/Shared/Arte-Pessoal"],
   "revisao": "/var/lib/openbot/OpenBot/Shared/Revisao",
   "revisao_imagem": "/var/lib/openbot/OpenBot/Shared/Revisao-Imagem",
-  "revisao_evento_url": "",
-  "revisao_evento_token": "",
   "ignorar_origens": [],
   "site": "/srv/central-de-midia",
   "url": "https://example.com/centraldemidia/",

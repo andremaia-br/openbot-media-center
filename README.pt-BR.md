@@ -62,7 +62,6 @@ Rode `./teste.sh` para conferir o fluxo inteiro numa pasta descartável. Ele nã
 | `base` | Pasta de dados do OpenBot (tem `Shared/` e `Agents/`). A área escondida procura aqui. |
 | `raizes` | Pastas onde ficam os projetos. Revisões cujos arquivos vêm da segunda pasta viram projeto nela; as outras vão para a primeira. |
 | `revisao`, `revisao_imagem` | Pastas de dados dos cartões de revisão de vídeo e de imagem. |
-| `revisao_evento_url`, `revisao_evento_token` | Integração HTTP opcional para notificar decisões terminais encontradas na rotina de importação. O token é opcional e, quando definido, vai como Bearer. |
 | `ignorar_origens` | Revisões cujos arquivos vêm destas pastas são ignoradas. Use para as revisões de teste de um agente. |
 | `site` | Onde ficam as cópias leves e as miniaturas. |
 | `url` | Endereço público da página, terminado em `/`. A chave secreta entra depois dele. |
@@ -73,9 +72,22 @@ Rode `./teste.sh` para conferir o fluxo inteiro numa pasta descartável. Ele nã
 
 Um `agentes.json` opcional ao lado do script liga o id de cada agente ao nome dele. Assim a área escondida mostra "Videomaker" em vez de `agent-455c…`.
 
-Sem `revisao_evento_url`, não há chamadas HTTP. Com URL configurada, quando a rotina encontra uma revisão com status `aprovada` ou `rejeitada`, UUID válido e horário terminal com fuso, envia `POST` JSON `review.completed` com `Idempotency-Key` igual ao `id`. O evento só contém versão, id, tipo, horário UTC, resultado e origem (`image-review` ou `video-review`); não envia mídia, URLs nem caminhos. Revisões abertas, sem UUID ou sem horário terminal válido são ignoradas. O envio bem-sucedido é lembrado no projeto; falhas interrompem a rodada para permitir nova tentativa com a mesma chave idempotente.
+Os caminhos padrão ainda apontam para a estrutura do OpenBot por compatibilidade. Para operar fora dela, use `CENTRAL_CONFIG` para selecionar um JSON com caminhos próprios para `base`, `raizes`, `revisao` e `revisao_imagem`. Exemplo genérico para as duas origens:
 
-Os caminhos padrão ainda apontam para a estrutura do OpenBot por compatibilidade. Para operar fora dela, configure `base`, `raizes`, `revisao`, `revisao_imagem`, `site` e os logs para os caminhos do ambiente. O comando `cartao` apenas imprime HTML; a publicação desse cartão dentro de um chat OpenBot continua sendo responsabilidade do agente que o chama.
+```json
+{
+  "base": "/srv/media-center/data",
+  "raizes": ["/srv/media-center/projects", "/srv/media-center/personal-projects"],
+  "revisao": "/srv/reviews/video",
+  "revisao_imagem": "/srv/reviews/image",
+  "site": "/srv/media-center/site",
+  "url": "https://media.example/",
+  "log_limpeza": "/srv/media-center/logs/cleanup.log",
+  "log_movimentos": "/srv/media-center/logs/moves.log"
+}
+```
+
+`CENTRAL_CONFIG=/etc/media-center/config.json python3 /opt/media-center/videoteca.py importar` executa a importação local pela CLI. `videoteca.py servir` atende a página e sua API HTTP para ações da Central; não é um endpoint de webhook de revisão. O comando `cartao` só gera HTML para o cartão OpenBot, que um agente pode publicar com `openbot.html_render`. Essa entrega do cartão é específica do OpenBot; a CLI e o servidor web da Central podem ser usados sem ela. Eventos de conclusão pertencem aos projetos produtores de revisão.
 
 ## Segurança
 
